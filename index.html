@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ทางด่วนกรุงเทพ Loop</title>
+<meta name="claude:search" content="A 3D draft map of the Bangkok expressway loop at 1:1 scale, about 22 km around, plus the run north past Bang Sue station and the Prachachuen rest area to Muang Thong Thani. Ride along from the driver's seat, fly above it with a drone view or see it from the top, in either direction, by day or at night. Drive a BMW M4 or a Civic Type R on it with keyboard, gamepad or touch.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,600;1,800&family=Sarabun:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--sign:#0b5d3b;--line:#f4f6f2;--amber:#f5b92e}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#1b1a18;color:var(--line);font:600 16px/1.35 Sarabun,"Leelawadee UI",Tahoma,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#sign{position:fixed;left:16px;top:16px;background:var(--sign);border:3px solid var(--line);border-radius:10px;padding:8px 16px 10px;max-width:min(420px,calc(100vw - 32px))}
+#sign h1{font-size:26px;font-weight:800;line-height:1.15;margin:0}#sign p{margin:2px 0 0;font-size:15px;font-variant-numeric:tabular-nums}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:28px 16px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:linear-gradient(transparent,#000a)}
+#pos{flex:1 1 220px;min-width:0;height:44px;accent-color:var(--amber)}
+fieldset{border:0;padding:0;margin:0;display:flex;background:#1a1c1be0;border-radius:9px;overflow:hidden}
+button{font:inherit;font-size:16px;color:inherit;background:none;border:0;min-height:44px;padding:0 13px;cursor:pointer;white-space:nowrap}
+button[aria-pressed=true]{background:var(--line);color:#14201a}button:focus-visible,#pos:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+select{font:inherit;font-size:16px;color:inherit;background:#1a1c1be0;border:0;border-radius:9px;min-height:44px;padding:0 10px;max-width:200px}select:focus-visible{outline:3px solid var(--amber)}
+#map{position:fixed;right:16px;top:16px;width:132px;height:196px;background:#1a1c1bd0;border-radius:10px}
+#load{position:fixed;inset:0;display:grid;place-content:center;background:var(--sign);text-align:center;font-size:20px}
+#bar a{font-size:13px;font-weight:400;color:#d9ddd6}
+body{--ac:#e3ea1c;--l:max(16px,env(safe-area-inset-left));--rr:max(16px,env(safe-area-inset-right));--bb:max(14px,env(safe-area-inset-bottom))}body[data-car=fl5]{--ac:#ff2d3b}
+.n,#kmh,#gear,#laptime,#best,#pts,#ang{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-style:italic;font-weight:800;font-variant-numeric:tabular-nums}
+[data-view=play] #bar{display:none}[data-view=play] #bar.open{display:flex;padding-bottom:78px;background:linear-gradient(transparent,#000d 45%)}[data-view=play] :is(#spd,#pos){display:none}body:not([data-view=play]) #car{display:none}
+#hud{display:none}[data-view=play].on #hud{display:block}#hud>*{position:fixed}
+.chip{font:600 14px/1 Sarabun,sans-serif;min-height:40px;padding:0 14px;background:#0b0d10b8;transform:skewX(-14deg);border-left:3px solid #ffffff40}.chip>span{display:block;transform:skewX(14deg)}.chip.lit{border-color:var(--ac);color:var(--ac)}
+#tools{left:var(--l);bottom:var(--bb);display:flex;gap:6px}
+#dash{right:calc(var(--rr) - 6px);bottom:calc(var(--bb) - 10px);width:340px;height:292px;filter:drop-shadow(0 2px 10px #0008)}#dash svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none}
+#dash .n{font-size:25px;text-anchor:middle;stroke:none}#rev{stroke:var(--ac);stroke-width:20}#dash.hot #rev{stroke:#ff3b30}#boost0{stroke:#fff3;stroke-width:7}#boost{stroke:#4fd8ff;stroke-width:7}
+#gear{position:absolute;left:0;width:340px;top:88px;text-align:center;font-size:112px;line-height:.9;color:#fff}#dash.hot #gear{color:#ff3b30}
+#speed{position:absolute;right:12px;top:204px;display:flex;align-items:baseline;gap:6px}#kmh{font-size:92px;line-height:.86;letter-spacing:-.01em}#speed small{font:700 15px Sarabun,sans-serif}
+#pedals{position:absolute;left:-14px;top:214px;display:flex;gap:6px;height:62px}#pedals i{width:9px;background:#ffffff26;transform:skewX(-10deg);overflow:hidden}#pedals b{display:block;height:100%;transform-origin:50% 100%;transform:scaleY(0);background:#37e07b}#pedals i+i b{background:#ff3b30}
+#leds{top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%) skewX(-14deg);display:flex;gap:5px}#leds i{width:26px;height:9px;background:#0b0d1099}#leds .on0,#leds .on1{background:#37e07b}#leds .on2,#leds .on3{background:#ffd23c}#leds .on4{background:#ff3b30}#leds .x{background:#4f8dff;box-shadow:0 0 10px #4f8dff}
+#time{top:calc(max(12px,env(safe-area-inset-top)) + 18px);left:50%;transform:translateX(-50%);display:flex;align-items:baseline;gap:14px;text-shadow:0 1px 8px #000c}#time[hidden]{display:none}#laptime{font-size:44px;line-height:1}#time small{font:600 14px Sarabun,sans-serif}#best{font-size:22px}
+#drift{top:23%;left:50%;transform:translateX(-50%) skewX(-8deg);text-align:center;opacity:0;transition:opacity .18s;text-shadow:0 2px 14px #000a}#drift.on{opacity:1}#pts{display:block;font-size:76px;line-height:.9;color:var(--ac)}#ang{font-size:30px}
+#keys{left:var(--l);bottom:calc(var(--bb) + 52px);display:grid;grid-template-columns:auto auto;gap:4px 14px;background:#0b0d10b8;border-left:3px solid var(--ac);padding:12px 16px;margin:0;font-size:14px;font-weight:400}#keys.shut{display:none!important}#keys dt{font-weight:700}#keys dd{margin:0}
+[data-view=play] #sign{background:#0b5d3bd9;border-width:2px;padding:5px 12px 7px}[data-view=play] #sign h1{font-size:20px}[data-view=play] #sign p{font-size:13px}
+body:has(#bar.open) :is(#keys,#dash,#touch){display:none!important}
+#start{position:fixed;inset:0;display:grid;align-items:center;justify-items:start;padding:20px max(20px,7vw);background:linear-gradient(100deg,#07090cf2 30%,#07090c99 62%,#07090c22);overflow:auto}#start[hidden]{display:none}body:not([data-view=play]) #start{display:none}
+#start>form{width:min(560px,100%)}#start h2{margin:0 0 14px;font-size:30px;font-weight:800;line-height:1.2}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-radius:0;background:none;overflow:visible}#cards label{position:relative;display:block;padding:14px 16px 12px;background:#ffffff14;border-left:5px solid #ffffff40;cursor:pointer}#cards label:has(:checked){background:#ffffff26;border-color:var(--c)}#cards label:focus-within{outline:3px solid var(--amber);outline-offset:2px}#cards input{position:absolute;opacity:0}#cards strong{display:block;font:italic 800 30px/1 "Barlow Condensed","Arial Narrow",sans-serif}#cards small{display:block;margin-top:6px;font-size:14px;font-weight:400;line-height:1.4}
+#go1{margin-top:14px;background:var(--ac);color:#0b0d10;font-size:20px;font-weight:800;min-height:56px;width:100%;transform:skewX(-6deg)}[data-car=fl5] #go1{color:#fff;background:#d3101f}#go1:disabled{opacity:.75}
+#start details{margin-top:14px;font-weight:400;font-size:15px}#start summary{cursor:pointer;min-height:32px;font-weight:600}#pickrec{display:inline-block;margin:8px 0;padding:9px 14px;border:2px solid var(--line);font-weight:600;cursor:pointer}#pickrec:focus-within{outline:3px solid var(--amber)}#rec{position:absolute;opacity:0;width:1px;height:1px}#start a{color:inherit}
+body:not([data-car=m4]) .s58,body:not([data-car=fl5]) .k20{display:none}
+#set0{margin-top:10px;width:100%;background:#ffffff14;border-left:5px solid #ffffff40;font-weight:600}
+#fps{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);font:italic 800 20px "Barlow Condensed","Arial Narrow",sans-serif;text-shadow:0 1px 6px #000}
+#set{border:0;padding:0;margin:auto;width:min(860px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 20px);overflow:auto;background:#0b0d10f2;color:var(--line);border-top:4px solid var(--ac)}#set::backdrop{background:#0007}
+#set>div{display:grid;grid-template-columns:1.25fr 1fr;gap:4px 36px;padding:18px 26px 24px}#set header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}#set h2{margin:0;font-size:26px;font-weight:800}#set h3{margin:6px 0 10px;font-size:18px;font-weight:700}
+#setx,#reset{background:#ffffff1c;padding:0 18px}#reset{margin-top:14px}
+#lv{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border-radius:0;overflow:visible;margin-bottom:10px}#lv label{position:relative;padding:10px 14px;background:#ffffff14;border-left:4px solid #ffffff40;cursor:pointer}#lv label:has(:checked){background:#ffffff2b;border-color:var(--ac)}#lv label:focus-within{outline:3px solid var(--amber)}#lv input{position:absolute;opacity:0}#lv b{display:block;font:italic 800 25px/1 "Barlow Condensed","Arial Narrow",sans-serif}#lv small{display:block;margin-top:4px;font-size:13px;font-weight:400;line-height:1.35}
+.row{display:grid;grid-template-columns:minmax(104px,auto) 1fr 48px;align-items:center;gap:12px;min-height:44px;font-size:15px;font-weight:600}.row:has([type=checkbox]){grid-template-columns:1fr auto;cursor:pointer}.row output{text-align:right;font-variant-numeric:tabular-nums}
+.row [type=range]{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:linear-gradient(90deg,var(--ac) var(--v,50%),#ffffff2e 0) center/100% 5px no-repeat;cursor:pointer}.row [type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:26px;background:#fff;transform:skewX(-14deg)}.row [type=range]::-moz-range-thumb{width:13px;height:26px;border:0;border-radius:0;background:#fff}.row [type=checkbox]{appearance:none;-webkit-appearance:none;width:52px;height:28px;margin:0;background:linear-gradient(#fff,#fff) 4px center/20px 20px no-repeat #ffffff2e;cursor:pointer}.row [type=checkbox]:checked{background-color:var(--ac);background-image:linear-gradient(#0b0d10,#0b0d10);background-position:28px center}[data-car=fl5] .row [type=checkbox]:checked{background-image:linear-gradient(#fff,#fff)}#set :is(input,button):focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media(max-width:680px){#set>div{grid-template-columns:1fr;padding:14px 16px 20px}}
+#touch{display:none}
+@media(max-width:900px),(max-height:520px){#dash{transform:scale(.72);transform-origin:100% 100%}#laptime{font-size:32px}#pts{font-size:56px}#leds i{width:18px;height:7px}#keys{display:none!important}}
+@media(pointer:coarse){#keys{display:none!important}#touch{display:block}#touch>*{position:fixed;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#wheel{left:env(safe-area-inset-left);bottom:0;width:44vw;height:62vh}#wheel::before{content:"";position:absolute;left:calc(50% - 106px);bottom:74px;width:212px;height:88px;background:#0b0d1066;border-radius:44px}#knob{position:absolute;left:50%;bottom:80px;width:76px;height:76px;margin-left:-38px;border-radius:50%;background:#ffffffd0;box-shadow:inset 0 0 0 7px #0b0d10aa}
+#touch button{border-radius:12px;background:#0b0d1080;border:2px solid #fff6;font-weight:700;padding:0}#touch button.down{background:var(--ac);color:#0b0d10}#touch [data-k=g]{right:var(--rr);bottom:calc(var(--bb) + 4px);width:84px;height:138px;font-size:20px}#touch [data-k=b]{right:calc(var(--rr) + 96px);bottom:calc(var(--bb) + 4px);width:96px;height:84px;font-size:18px}#touch [data-k=h]{right:calc(var(--rr) + 96px);bottom:calc(var(--bb) + 98px);width:96px;height:44px;font-size:14px}
+#dash{right:var(--rr);bottom:auto;top:max(8px,env(safe-area-inset-top));transform:scale(.56);transform-origin:100% 0}#pedals{display:none!important}#tools{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 62px)}#tools .chip{min-height:38px;padding:0 9px;font-size:13px}#tools #menu{order:-1}[data-view=play] #map{display:none}}
+@media(pointer:coarse) and (orientation:portrait){#wheel{height:34vh}#dash{transform:scale(.44)}#leds{display:none}[data-view=play] #sign{max-width:56vw}[data-view=play] #sign h1{font-size:17px}#tools{top:calc(max(14px,env(safe-area-inset-top)) + 146px);flex-wrap:wrap}#time{top:calc(max(14px,env(safe-area-inset-top)) + 92px);left:var(--l);transform:none}#drift{top:30%}}
+@media(max-width:600px){#sign h1{font-size:20px}#map{width:84px;height:125px}#sign{max-width:calc(100vw - 132px)}button{padding:0 10px}#cards strong{font-size:24px}#cards label{padding:12px}#start{background:#07090cd0}#cards{grid-template-columns:1fr}}
+@media(max-height:520px){#start h2{font-size:22px;margin-bottom:8px}#cards label{padding:9px 14px 8px}#cards strong{font-size:24px}#go1{min-height:48px;margin-top:10px}#start details{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){#drift{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+</head><body>
+<div id="sign"><h1 id="place">ทางด่วนกรุงเทพ</h1><p id="km"></p></div>
+<svg id="map" viewBox="0 0 132 196" role="img" aria-label="ตำแหน่งบนวงทางด่วน"></svg>
+<div id="bar">
+<fieldset id="view" aria-label="มุมมอง"><button data-v="play">ขับเอง</button><button data-v="drive">นั่งดู</button><button data-v="drone">โดรน</button><button data-v="top">แผนที่</button></fieldset>
+<fieldset id="spd" aria-label="ความเร็ว"><button data-v="0">หยุด</button><button data-v="100">100</button><button data-v="200">200 กม./ชม.</button></fieldset>
+<select id="go" aria-label="ไปที่จุดเด่น"><option value="">ไปที่…</option></select>
+<input id="pos" type="range" min="0" max="1" step="0.0001" value="0" aria-label="ตำแหน่งบนวง">
+<fieldset id="route" aria-label="เส้นทาง"><button data-v="0">วงใน 22 กม.</button><button data-v="1">เมืองทอง 56 กม.</button><button data-v="2">Rest Area</button></fieldset>
+<fieldset id="dir" aria-label="ทิศทาง"><button data-v="0">ตามเข็ม</button><button data-v="1">ทวนเข็ม</button></fieldset>
+<fieldset id="car" aria-label="รถ"><button data-v="m4">M4</button><button data-v="fl5">Type R</button></fieldset>
+<fieldset id="wet" aria-label="อากาศ"><button data-v="0">แห้ง</button><button data-v="1">ฝนตก</button></fieldset>
+<fieldset id="light" aria-label="เวลา"><button data-v="0">เย็น</button><button data-v="1">กลางคืน</button></fieldset>
+<a href="https://www.openstreetmap.org/copyright">ข้อมูลแผนที่ © OpenStreetMap contributors</a>
+<a href="licenses.txt">เครดิตรถ เสียง และพื้นผิว</a>
+</div>
+<div id="hud"><div id="leds" aria-hidden="true"></div>
+<div id="time"><span id="laptime">0:00.0</span><small>ดีสุด <span id="best">--</span></small></div>
+<div id="drift" aria-hidden="true"><span id="pts">0</span><span id="ang">0°</span></div>
+<dl id="keys"><dt>W S</dt><dd>เร่ง / เบรก ถอยหลัง</dd><dt>A D</dt><dd>เลี้ยว</dd><dt>Space</dt><dd>เบรกมือ</dd><dt>C</dt><dd>เปลี่ยนมุมกล้อง</dd><dt>T</dt><dd>โหมดช่วยขับ</dd><dt>Q E M</dt><dd>เกียร์ลง ขึ้น / ออโต้</dd><dt>R</dt><dd>กลับขึ้นถนน</dd><dt>N L</dt><dd>ฝน / กลางคืน</dd><dt>O</dt><dd>ตั้งค่าภาพ / เสียง</dd><dt>B H</dt><dd>มองหลัง / ซ่อนปุ่ม</dd></dl>
+<div id="dash"><svg viewBox="0 0 340 292" role="img" aria-label="รอบเครื่องและแรงดันเทอร์โบ"><g id="face"></g><path id="rev" pathLength="100"/><path id="boost0"/><path id="boost" pathLength="100"/></svg><div id="gear" aria-label="เกียร์">N</div><div id="pedals" aria-hidden="true"><i><b id="pt"></b></i><i><b id="pb"></b></i></div><div id="speed"><span id="kmh">0</span><small>กม./ชม.</small></div></div>
+<div id="touch"><div id="wheel" role="slider" aria-label="พวงมาลัย ลากซ้ายขวา" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><div id="knob"></div></div><button data-k="h">เบรกมือ</button><button data-k="b">เบรก</button><button data-k="g">เร่ง</button></div>
+<div id="tools"><button id="menu" class="chip"><span>เมนู</span></button><button class="chip" id="gear2"><span>ตั้งค่า</span></button><button class="chip" id="modeb"><span id="mode"></span></button><button class="chip" id="gearb"><span id="gearbox"></span></button><button class="chip" id="cam"><span>กล้อง</span></button><button class="chip" id="fix"><span>กลับถนน</span></button></div></div>
+<div id="start" hidden><form onsubmit="return false"><h2>เลือกรถ แล้วออกไปวิ่งวงใน</h2>
+<fieldset id="cards" aria-label="รถ"><label style="--c:#e3ea1c"><input type="radio" name="car" value="m4"><strong>M4 COMPETITION</strong><small>S58 ทวินเทอร์โบ 510 แรงม้า<br>ขับสี่ หรือสลับขับหลังไว้ดริฟต์</small></label><label style="--c:#ff2d3b"><input type="radio" name="car" value="fl5"><strong>CIVIC TYPE R FL5</strong><small>K20C1 เทอร์โบ 330 แรงม้า<br>ขับหน้า เกียร์ 6 สปีด<span id="nobody"><br>ตัวถังยังยืมของ M4 อยู่</span></small></label></fieldset>
+<button id="set0" type="button">ตั้งค่าภาพและเสียง</button><button id="go1" type="button">สตาร์ตเครื่อง</button><details><summary>ใช้เสียงอัดจากรถจริง</summary>ดาวน์โหลดไฟล์จาก <a class="s58" href="https://commons.wikimedia.org/wiki/File:BMW_M3_(G80)_Competition_with_Fi_Exhaust_-_engine_and_exhaust_sound_(YouTube_qv_a5bJeFPg).opus" target="_blank" rel="noopener">หน้า G80 ใน Wikimedia Commons</a><a class="k20" href="https://commons.wikimedia.org/wiki/File:Honda_Civic_Type_R_FL5_with_Tomei_exhaust_-_engine_and_exhaust_sound_(YouTube_c_Hkf8Z6LYM).opus" target="_blank" rel="noopener">หน้า FL5 ใน Wikimedia Commons</a> แล้วเลือกไฟล์ที่ได้ เครื่องนี้จะจำไว้ให้<br><label id="pickrec">เลือกไฟล์ .opus<input id="rec" type="file" accept=".opus,.ogg,audio/*"></label><div id="recmsg" role="status" style="min-height:1.4em"></div></details></form></div>
+<dialog id="set" aria-labelledby="sett"><div><header><h2 id="sett">ตั้งค่า</h2><button id="setx" type="button">ปิด</button></header>
+<section><h3>ภาพ</h3><fieldset id="lv" aria-label="คุณภาพภาพ"><label><input type="radio" name="q" value="0"><b>LOW</b><small>ลื่นที่สุด สำหรับมือถือ</small></label><label><input type="radio" name="q" value="1"><b>MEDIUM</b><small>โทนฟิล์ม เบลอความเร็ว</small></label><label><input type="radio" name="q" value="2"><b>HIGH</b><small>ถนนสะท้อนเงา เงาตามซอก</small></label><label><input type="radio" name="q" value="3"><b>ULTRA</b><small>สะท้อนเต็มความคม น้ำสาดแน่น</small></label></fieldset><label class="row"><span>ความสว่าง</span><input type="range" data-o="light" min="60" max="150" step="5"><output></output></label><label class="row"><span>เบลอความเร็ว</span><input type="range" data-o="blur" min="0" max="100" step="5"><output></output></label><label class="row"><span>ลดความคมเองเมื่อเครื่องไม่ไหว</span><input type="checkbox" data-o="auto"></label><label class="row"><span>แสดง FPS</span><input type="checkbox" data-o="fps"></label></section>
+<section><h3>เสียง</h3><label class="row"><span>เสียงรวม</span><input type="range" data-o="all" min="0" max="100" step="5"><output></output></label><label class="row"><span>เครื่องยนต์</span><input type="range" data-o="eng" min="0" max="100" step="5"><output></output></label><label class="row"><span>ล้อและถนน</span><input type="range" data-o="tyre" min="0" max="100" step="5"><output></output></label><label class="row"><span>ฝนและลม</span><input type="range" data-o="env" min="0" max="100" step="5"><output></output></label><label class="row"><span>เสียงชน</span><input type="range" data-o="fx" min="0" max="100" step="5"><output></output></label><button id="reset" type="button">คืนค่าเริ่มต้น</button></section></div></dialog>
+<div id="fps" hidden></div>
+<div id="load" role="status">กำลังสร้างทางด่วนถึงเมืองทอง</div>
+<script src="map.js"></script>
+<script type="module" src="viewer.js"></script>
+</body></html>
